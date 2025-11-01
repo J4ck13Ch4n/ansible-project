@@ -1,0 +1,42 @@
+# File: roles/db/tasks/main.yml
+- name: Cai dat MySQL Server
+  apt:
+    name:
+      - mysql-server
+      - python3-pymysql  # Thu vien de Ansible giao tiep voi MySQL
+    state: present
+    update_cache: yes
+
+# Thử thách #5 (phai lam truoc): Cau hinh MySQL de cho phep ket noi tu xa
+# Chung ta can thay doi 'bind-address' tu 127.0.0.1 thanh 0.0.0.0
+- name: Cau hinh MySQL de chap nhan ket noi tu xa
+  template:
+    src: mysqld.cnf.j2
+    dest: /etc/mysql/mysql.conf.d/mysqld.cnf
+  notify: Restart mysql
+
+# Thử thách #3: Tao Database va User
+- name: Tao database webapp_db
+  mysql_db:
+    name: webapp_db
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+
+- name: Tao user 'webapp_user' cho phep ket noi tu Web Server
+  mysql_user:
+    name: webapp_user
+    password: "MySecurePassword123" # Ban nen doi mat khau nay
+    priv: 'webapp_db.*:ALL' # Full quyen tren webapp_db
+    host: "{{ hostvars[item].ansible_default_ipv4.address }}" # IP cua Web Server
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  loop: "{{ groups['webservers'] }}" # Lap qua tat ca IP trong nhom 'webservers'
+
+# Thử thách #4: Firewall cho DB
+- name: Mo port 3306 (MySQL) cho Web Server
+  ufw:
+    rule: allow
+    port: '3306'
+    proto: tcp
+    src: "{{ hostvars[item].ansible_default_ipv4.address }}"
+  loop: "{{ groups['webservers'] }}"

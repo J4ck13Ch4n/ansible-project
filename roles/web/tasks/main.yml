@@ -1,0 +1,31 @@
+# File: roles/web/tasks/main.yml
+- name: Cai dat Nginx, PHP-FPM, va PHP-MySQL
+  apt:
+    name:
+      - nginx
+      - php-fpm
+      - php-mysql  # <-- Quan trong: Cai goi PHP de ket noi MySQL
+    state: present
+    update_cache: yes
+
+# Thử thách #6: Firewall cho Web
+- name: Mo port 80 (HTTP)
+  ufw:
+    rule: allow
+    port: '80'
+    proto: tcp
+
+# Thử thách #7: Deploy App
+- name: Tao file index.php kiem tra ket noi DB
+  template:
+    src: index.php.j2
+    dest: /var/www/html/index.php
+    owner: www-data
+    group: www-data
+    mode: '0644'
+
+- name: Cau hinh Nginx de chay PHP
+  template:
+    src: nginx_default.j2
+    dest: /etc/nginx/sites-available/default
+  notify: Restart nginx # Thong bao cho handler

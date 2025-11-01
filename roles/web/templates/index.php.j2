@@ -1,0 +1,19 @@
+<?php
+// Lay bien tu Ansible
+$db_host = "{{ hostvars[groups['dbservers'][0]].ansible_default_ipv4.address }}";
+$db_name = "webapp_db";
+$db_user = "webapp_user";
+$db_pass = "MySecurePassword123"; // Giong mat khau ban dat o role 'db'
+
+try {
+    // Su dung PDO de ket noi MySQL
+    $conn = new PDO("mysql:host=$db_host;dbname=$db_name", $db_user, $db_pass);
+    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    
+    echo "<h1 style='color:green;'>KẾT NỐI DATABASE THÀNH CÔNG!</h1>";
+} catch (PDOException $e) {
+    echo "<h1 style='color:red;'>LỖI KẾT NỐI DATABASE!</h1>";
+    echo "<pre><strong>Loi:</strong> " . $e->getMessage() . "</pre>";
+    echo "<pre><strong>Dang thu ket noi den:</strong> mysql:host=$db_host;dbname=$db_name</pre>";
+}
+?>

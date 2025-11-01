@@ -1,0 +1,5 @@
+# File: roles/web/handlers/main.yml
+- name: Restart nginx
+  service:
+    name: nginx
+    state: restarted

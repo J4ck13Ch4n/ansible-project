@@ -1,0 +1,34 @@
+# File: roles/common/tasks/main.yml
+- name: Cai dat cac goi bao mat co ban
+  apt:
+    name:
+      - ufw
+      - fail2ban
+    state: present
+    update_cache: yes
+
+# Thử thách #1: Cung hoa SSH
+- name: Sua file cau hinh SSHD
+  template:
+    src: sshd_config.j2     # File template chung ta se tao o buoc 2
+    dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart sshd        # Thong bao cho handler 
+
+# Thử thách #2: Cau hinh Firewall UFW
+- name: (UFW) Deny tat ca traffic vao mac dinh
+  ufw:
+    default: deny
+    direction: incoming
+
+- name: (UFW) Cho phep SSH (port 22)
+  ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+
+- name: (UFW) Kich hoat firewall
+  ufw:
+    state: enabled
